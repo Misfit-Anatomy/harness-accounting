@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>harness. Accounting &amp; Bookkeeping</title>
+  <link rel="stylesheet" href="/styles.css?v=20261130a" />
+</head>
+<body>
+  <div id="sidebar-backdrop" class="sidebar-backdrop no-print" onclick="toggleMobileSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar (236px, --navy) -->
+    <aside id="app-sidebar" class="sidebar no-print">
+      <div class="brand-header">
+        <div class="harness-wordmark" aria-label="harness." style="cursor:pointer;" onclick="enterFirmWorkspace('firm-home')">
+          harness<span class="harness-dot">.</span>
+        </div>
+      </div>
+
+      <!-- Workspace Switcher Card in --navy-2 (Firm Home, My Firm's Books, Searchable Client List) -->
+      <div class="client-switcher-box">
+        <button type="button" id="ws-btn-firm-home" class="ws-switch-btn active" onclick="enterFirmWorkspace('firm-home')">
+          <span>Firm Home</span>
+          <span style="font-size:11px;opacity:0.75;">Practice</span>
+        </button>
+
+        <button type="button" id="ws-btn-my-firm" class="ws-switch-btn" onclick="enterMyFirmWorkspace('dashboard')">
+          <span>My Firm's Books</span>
+          <span class="ws-pill-firm">Your firm</span>
+        </button>
+
+        <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:6px;margin-top:2px;">
+          <div class="client-row">
+            <div id="sidebar-client-combo" class="sidebar-client-combo">
+              <button type="button" id="client-dropdown-btn" class="client-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleSidebarClientMenu(event)">
+                <span id="client-dropdown-label" class="client-dropdown-label">Select client</span>
+                <span id="client-dropdown-badge" class="client-count-badge">0</span>
+                <svg class="client-dropdown-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              
+              <div id="client-dropdown-menu" class="client-dropdown-menu hidden" onclick="event.stopPropagation()">
+                <input
+                  type="search"
+                  id="client-search-inside"
+                  class="client-search-inside"
+                  placeholder="Search clients..."
+                  autocomplete="off"
+                  oninput="onSidebarClientSearch(this.value)"
+                />
+                <div id="client-dropdown-list" class="client-dropdown-list" role="listbox"></div>
+              </div>
+            </div>
+            
+            <button type="button" id="btn-new-client" class="btn-icon" aria-label="Add Client" title="+ Add client">
+              <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <!-- Hidden select keeps existing bindings working seamlessly -->
+          <select id="client-select" class="hidden" aria-hidden="true"></select>
+          <div id="client-meta-badge" class="client-meta-badge">ZMW (K) · FYE 31 Dec</div>
+        </div>
+      </div>
+
+      <!-- 1. FIRM-LEVEL NAVIGATION (shown when in Practice / Firm Level) -->
+      <nav id="side-nav-firm" class="side-nav" aria-label="Firm Navigation">
+        <div class="nav-section-label">Practice Workspace</div>
+        <button type="button" class="nav-item active" data-firm-view="firm-home" onclick="enterFirmWorkspace('firm-home')">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span>Firm Home</span>
+        </button>
+
+        <button type="button" class="nav-item" data-firm-view="firm-clients" onclick="enterFirmWorkspace('firm-clients')">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span>Clients</span>
+          <span id="nav-firm-review-badge" class="nav-badge hidden">0</span>
+        </button>
+
+        <button type="button" class="nav-item" onclick="enterMyFirmWorkspace('dashboard')">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </span>
+          <span>My Firm's Books</span>
+        </button>
+
+        <button type="button" class="nav-item" data-firm-view="practice-reports" onclick="enterFirmWorkspace('practice-reports')">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </span>
+          <span>Practice Reports</span>
+        </button>
+
+        <button type="button" class="nav-item" data-firm-view="firm-settings" onclick="enterFirmWorkspace('firm-settings')">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- 2. BOOKS-LEVEL NAVIGATION (shown when inside a Client or My Firm's Books) -->
+      <nav id="side-nav-books" class="side-nav hidden" aria-label="Company Books Navigation">
+        <div id="books-nav-heading" class="nav-section-label">Client Books</div>
+        <button type="button" class="nav-item active" data-view="dashboard" data-nav-key="dashboard">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
+
+        <div class="nav-group" data-nav-group="banking">
+          <button type="button" class="nav-section-toggle" onclick="toggleSidebarGroup('banking')" aria-expanded="true">
+            <span>Banking</span>
+            <svg class="nav-section-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-group-items">
+            <button type="button" class="nav-item" data-view="banking" data-nav-key="banking">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </span>
+              <span>Bank Transactions</span>
+              <span id="nav-unmatched-badge" class="nav-badge hidden">0</span>
+            </button>
+            <button type="button" class="nav-item" data-view="rules" data-nav-key="rules">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </span>
+              <span>Bank Rules</span>
+            </button>
+            <button type="button" class="nav-item" data-view="reconcile" data-nav-key="reconcile">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <span>Reconcile &amp; Lock</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-group" data-nav-group="sales">
+          <button type="button" class="nav-section-toggle" onclick="toggleSidebarGroup('sales')" aria-expanded="true">
+            <span>Sales &amp; Purchases</span>
+            <svg class="nav-section-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-group-items">
+            <button type="button" class="nav-item" data-view="invoices-bills" data-subtab="invoices" data-nav-key="sales-invoices">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </span>
+              <span>Invoices</span>
+            </button>
+            <button type="button" class="nav-item" data-view="invoices-bills" data-subtab="bills" data-nav-key="purchases-bills">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </span>
+              <span>Bills</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-group" data-nav-group="accounting">
+          <button type="button" class="nav-section-toggle" onclick="toggleSidebarGroup('accounting')" aria-expanded="true">
+            <span>Accounting</span>
+            <svg class="nav-section-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-group-items">
+            <button type="button" class="nav-item" data-view="journal" data-nav-key="journal">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span>Journal Entries</span>
+            </button>
+            <button type="button" class="nav-item" data-view="accounts" data-nav-key="accounts">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </span>
+              <span>Chart of Accounts</span>
+            </button>
+            <button type="button" class="nav-item" data-view="tax-payroll" data-nav-key="tax-payroll">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg>
+              </span>
+              <span>ZRA Tax &amp; Payroll</span>
+            </button>
+            <button type="button" class="nav-item" data-view="compliance-calendar" data-nav-key="compliance-calendar">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span>Compliance Calendar</span>
+            </button>
+            <button type="button" class="nav-item" data-view="assets-reclassify" data-nav-key="assets-reclassify">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/><line x1="12" y1="12" x2="12" y2="16"/></svg>
+              </span>
+              <span>Assets &amp; Reclassify</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-group" data-nav-group="reports">
+          <button type="button" class="nav-section-toggle" onclick="toggleSidebarGroup('reports')" aria-expanded="true">
+            <span>Reports</span>
+            <svg class="nav-section-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-group-items">
+            <button type="button" class="nav-item" data-view="management-pack" data-nav-key="management-pack">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </span>
+              <span>Management Pack</span>
+            </button>
+            <button type="button" class="nav-item" data-view="income-statement" data-nav-key="income-statement">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </span>
+              <span>Profit &amp; Loss</span>
+            </button>
+            <button type="button" class="nav-item" data-view="balance-sheet" data-nav-key="balance-sheet">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 13l2-6 2 6a2 2 0 0 1-4 0z"/><path d="M17 13l2-6 2 6a2 2 0 0 1-4 0z"/></svg>
+              </span>
+              <span>Balance Sheet</span>
+            </button>
+            <button type="button" class="nav-item" data-view="cash-flow" data-nav-key="cash-flow">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </span>
+              <span>Cash Flow Statement</span>
+            </button>
+            <button type="button" class="nav-item" data-view="aging-report" data-nav-key="aging-report">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <span>AR &amp; AP Aging</span>
+            </button>
+            <button type="button" class="nav-item" data-view="trial-balance" data-nav-key="trial-balance">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <span>Trial Balance</span>
+            </button>
+            <button type="button" class="nav-item" data-view="transaction-schedule" data-nav-key="transaction-schedule">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
+              </span>
+              <span>Transaction Schedules</span>
+            </button>
+            <button type="button" class="nav-item" data-view="online-hub" data-nav-key="online-hub">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              </span>
+              <span>Cloud, AI &amp; FX</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Pinned Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div id="sidebar-user-bar" class="sidebar-user-bar hidden"></div>
+        <button type="button" id="btn-export-package" class="btn-sidebar-secondary">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export Financial Package (.xlsx)</span>
+        </button>
+        <div class="offline-status">
+          <span class="status-dot"></span> ZMW &amp; USD · Sync &amp; FX Ready
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Bar (64px, white, bottom border) -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" class="btn-mobile-menu" onclick="toggleMobileSidebar()" aria-label="Open Navigation Menu">
+            <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="global-search-wrap">
+            <label for="global-search-input" class="hidden">Global Search</label>
+            <svg class="global-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              id="global-search-input"
+              class="global-search-input"
+              placeholder="Search clients, transactions, invoices, contacts"
+            />
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-quick-upload" class="btn btn-secondary">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload statement</span>
+          </button>
+
+          <div class="qb-new-btn-wrap">
+            <button type="button" id="btn-qb-new" class="btn btn-primary" aria-haspopup="true">
+              <span>+ New</span>
+            </button>
+            <div id="qb-new-menu" class="qb-new-dropdown hidden" role="menu">
+              <div class="qb-menu-heading">Create New</div>
+              <button type="button" class="qb-menu-item" role="menuitem" onclick="closeQbMenu(); openClientModal();">+ Add Client</button>
+              <button type="button" class="qb-menu-item" role="menuitem" onclick="closeQbMenu(); openInvoiceModal();">Invoice</button>
+              <button type="button" class="qb-menu-item" role="menuitem" onclick="closeQbMenu(); openBillModal();">Bill</button>
+              <button type="button" class="qb-menu-item" role="menuitem" onclick="closeQbMenu(); openJournalModal();">Journal Entry</button>
+              <button type="button" class="qb-menu-item" role="menuitem" onclick="closeQbMenu(); openRuleModal();">Bank Rule</button>
+              <button type="button" class="qb-menu-item" role="menuitem" onclick="closeQbMenu(); openUploadModal();">Upload Statement</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Workspace (28px padding, max-width 1240px) -->
+      <div class="page-workspace">
+        <!-- Breadcrumb / Workspace Level Banner (shown when inside a Client or My Firm's Books) -->
+        <div id="workspace-context-banner" class="workspace-banner hidden no-print"></div>
+
+        <!-- Page Header under Topbar -->
+        <div class="page-header no-print">
+          <div>
+            <h1 id="view-title" class="view-title">Firm Home</h1>
+            <p id="view-subtitle" class="view-subtitle">All clients and your practice at a glance</p>
+          </div>
+          <div id="page-header-actions" class="page-header-actions"></div>
+        </div>
+
+        <!-- Dynamic View Container -->
+        <div id="view-container" class="view-container"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- Modals using native HTML5 <dialog> (max 640px, 12px radius)          -->
+  <!-- ==================================================================== -->
+
+  <!-- 1. Client Onboarding (+ Add Client) Modal -->
+  <dialog id="modal-client" class="modal">
+    <form id="form-client" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="modal-client-title">Add Client</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-client" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-client" class="form-error-banner hidden" role="alert"></div>
+        <p class="help-text">Creates an isolated client SQLite database in <strong>data/clients/</strong> and opens the client's Dashboard.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="client-name">Client Name *</label>
+            <input type="text" id="client-name" required placeholder="e.g., CNL Legal Practitioners" />
+          </div>
+          <div class="form-group">
+            <label for="client-status">Client Status</label>
+            <select id="client-status">
+              <option value="Active" selected>Active</option>
+              <option value="Onboarding">Onboarding</option>
+              <option value="Paused">Paused</option>
+              <option value="Archived">Archived</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="client-currency">Home Currency *</label>
+            <select id="client-currency" required>
+              <option value="ZMW" selected>ZMW — Zambian Kwacha (K)</option>
+              <option value="USD">USD — US Dollar ($)</option>
+              <option value="ZAR">ZAR — South African Rand (R)</option>
+              <option value="GBP">GBP — British Pound (£)</option>
+              <option value="EUR">EUR — Euro (€)</option>
+              <option value="BWP">BWP — Botswana Pula (P)</option>
+              <option value="KES">KES — Kenyan Shilling (KSh)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="client-fye">Financial Year End *</label>
+            <input type="text" id="client-fye" value="12-31" required placeholder="MM-DD (e.g., 12-31)" />
+          </div>
+          <div class="form-group">
+            <label for="client-start-date">Books Start Date *</label>
+            <input type="date" id="client-start-date" required />
+          </div>
+          <div class="form-group">
+            <label for="client-industry">Industry</label>
+            <input type="text" id="client-industry" placeholder="e.g., Law Firm / Retail / Consulting" value="Professional Services" />
+          </div>
+          <div class="form-group">
+            <label for="client-contact-name">Primary Contact Name (Optional)</label>
+            <input type="text" id="client-contact-name" placeholder="e.g., Chanda Mwale" />
+          </div>
+          <div class="form-group">
+            <label for="client-contact-email">Contact Email / Phone (Optional)</label>
+            <input type="text" id="client-contact-email" placeholder="e.g., accounts@client.co.zm" />
+          </div>
+          <div class="form-group span-2">
+            <label for="client-notes">Practice Notes (Optional)</label>
+            <input type="text" id="client-notes" placeholder="e.g., Monthly VAT &amp; bank reconciliation due by 15th" />
+          </div>
+          <div class="form-group span-2">
+            <label class="checkbox-label">
+              <input type="checkbox" id="client-seed-coa" checked />
+              <span>Start from the default Chart of Accounts and bank categorization rules</span>
+            </label>
+          </div>
+          <div class="form-group span-2">
+            <label class="checkbox-label">
+              <input type="checkbox" id="client-seed-demo" />
+              <span>Include sample transactions (for testing or demonstration)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-client">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 2. Upload Bank Statement Modal -->
+  <dialog id="modal-upload" class="modal modal-lg">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Upload Bank Statement</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-upload" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-upload" class="form-error-banner hidden" role="alert"></div>
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label for="upload-bank-account">Target Bank or Credit Card Account *</label>
+            <select id="upload-bank-account" required></select>
+          </div>
+          <div class="form-group span-2">
+            <label for="upload-file-input">Statement File (.csv, .xlsx, .pdf, .png, .jpg) *</label>
+            <div class="file-row">
+              <input type="file" id="upload-file-input" accept=".csv,.tsv,.txt,.xlsx,.pdf,.png,.jpg,.jpeg,.webp" style="flex:1;" />
+              <a href="/api/sample-bank-csv" class="btn btn-sm btn-secondary" download>Sample CSV</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column Mapping & Preview -->
+        <div id="upload-mapper-section" class="hidden">
+          <div class="section-divider"></div>
+          <div class="mapper-header">
+            <h3 style="font-size:15px;font-weight:700;">Map Statement Columns &amp; Currency</h3>
+            <span id="upload-row-summary" class="badge badge-blue">0 rows detected</span>
+          </div>
+          <p class="help-text">Confirm which columns match Date, Description, and Amount. Foreign-currency statements convert automatically using live FX rates.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="map-date">Date Column *</label>
+              <select id="map-date"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-desc">Description / Memo Column *</label>
+              <select id="map-desc"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-payee">Payee / Counterparty (Optional)</label>
+              <select id="map-payee"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-amount">Single Signed Amount Column</label>
+              <select id="map-amount"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-debit">OR Debit / Withdrawal Col</label>
+              <select id="map-debit"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-credit">AND Credit / Deposit Col</label>
+              <select id="map-credit"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-ref">Reference / Check # (Optional)</label>
+              <select id="map-ref"></select>
+            </div>
+            <div class="form-group">
+              <label for="map-fx-currency">Statement Currency (Live FX)</label>
+              <div style="display:flex;gap:8px;">
+                <select id="map-fx-currency" onchange="onUploadCurrencyChange(this.value)" style="flex:1;">
+                  <option value="SAME">Same as Home Currency</option>
+                  <option value="ZMW">ZMW — Zambian Kwacha (K)</option>
+                  <option value="USD">USD — US Dollar ($)</option>
+                  <option value="ZAR">ZAR — South African Rand (R)</option>
+                  <option value="EUR">EUR — Euro (€)</option>
+                  <option value="GBP">GBP — British Pound (£)</option>
+                  <option value="BWP">BWP — Botswana Pula (P)</option>
+                  <option value="KES">KES — Kenyan Shilling (KSh)</option>
+                </select>
+                <label for="map-fx-rate" class="hidden">Exchange Rate</label>
+                <input type="number" step="0.000001" id="map-fx-rate" value="1" aria-label="Exchange Rate Multiplier" style="width:92px;" />
+              </div>
+            </div>
+            <div class="form-group span-2">
+              <label class="checkbox-label">
+                <input type="checkbox" id="map-invert-sign" />
+                <span>Invert amount signs (for credit card statements where charges are positive)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <h4>Preview First Rows</h4>
+            <div id="upload-preview-table-wrap" class="table-scroll"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-upload">Cancel</button>
+        <button type="button" id="btn-commit-import" class="btn btn-primary" disabled>Save &amp; Import</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3. Split Bank Transaction Modal -->
+  <dialog id="modal-split" class="modal modal-lg">
+    <form id="form-split" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>Split Bank Transaction</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-split" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-split" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="split-tx-id" />
+        <div id="split-tx-summary" class="info-banner"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="split-payee">Payee / Vendor / Customer</label>
+            <input type="text" id="split-payee" placeholder="Payee name" />
+          </div>
+          <div class="form-group">
+            <label for="split-memo">Overall Memo</label>
+            <input type="text" id="split-memo" placeholder="Transaction memo" />
+          </div>
+        </div>
+        <table class="data-table" id="split-lines-table">
+          <thead>
+            <tr>
+              <th style="width: 42%;">Account Category</th>
+              <th style="width: 34%;">Line Description</th>
+              <th class="num" style="width: 18%;">Amount</th>
+              <th style="width: 6%;"></th>
+            </tr>
+          </thead>
+          <tbody id="split-lines-tbody"></tbody>
+        </table>
+        <div class="split-footer-bar">
+          <button type="button" id="btn-add-split-line" class="btn btn-sm btn-secondary">+ Add Split Line</button>
+          <div id="split-balance-indicator" class="split-balance-indicator"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-split">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 4. Manual Journal Entry Modal -->
+  <dialog id="modal-je" class="modal modal-lg">
+    <form id="form-je" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>Journal Entry</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-je" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-je" class="form-error-banner hidden" role="alert"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="je-date">Entry Date *</label>
+            <input type="date" id="je-date" required />
+          </div>
+          <div class="form-group">
+            <label for="je-ref">Reference #</label>
+            <input type="text" id="je-ref" placeholder="e.g., ADJ-102" />
+          </div>
+          <div class="form-group">
+            <label for="je-payee">Payee / Contact (Optional)</label>
+            <input type="text" id="je-payee" placeholder="Optional contact name" />
+          </div>
+          <div class="form-group">
+            <label for="je-memo">Memo / Narrative *</label>
+            <input type="text" id="je-memo" required placeholder="e.g., Monthly Depreciation or Accrual" />
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 36%;">Account</th>
+              <th style="width: 30%;">Line Description</th>
+              <th class="num" style="width: 14%;">Debit</th>
+              <th class="num" style="width: 14%;">Credit</th>
+              <th style="width: 6%;"></th>
+            </tr>
+          </thead>
+          <tbody id="je-lines-tbody"></tbody>
+          <tfoot>
+            <tr class="table-total-row">
+              <td colspan="2">
+                <button type="button" id="btn-add-je-line" class="btn btn-sm btn-secondary">+ Add Line</button>
+              </td>
+              <td class="num" id="je-total-debit">0.00</td>
+              <td class="num" id="je-total-credit">0.00</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div id="je-diff-banner" class="diff-banner">Balanced (K 0.00 difference)</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-je">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 5. Add/Edit Account Modal -->
+  <dialog id="modal-account" class="modal">
+    <form id="form-account" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="modal-account-title">Add Account</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-account" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-account" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="acc-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="acc-code">Account Code *</label>
+            <input type="text" id="acc-code" required placeholder="e.g., 6450" />
+          </div>
+          <div class="form-group">
+            <label for="acc-name">Account Name *</label>
+            <input type="text" id="acc-name" required placeholder="e.g., Travel &amp; Lodging" />
+          </div>
+          <div class="form-group">
+            <label for="acc-type">Account Type *</label>
+            <select id="acc-type" required>
+              <option value="Asset">Asset</option>
+              <option value="Liability">Liability</option>
+              <option value="Equity">Equity</option>
+              <option value="Revenue">Revenue</option>
+              <option value="Expense">Expense</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="acc-subtype">Subtype *</label>
+            <select id="acc-subtype" required>
+              <option value="Bank">Bank</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Current Asset">Current Asset</option>
+              <option value="Accounts Receivable">Accounts Receivable</option>
+              <option value="Fixed Asset">Fixed Asset</option>
+              <option value="Current Liability">Current Liability</option>
+              <option value="Accounts Payable">Accounts Payable</option>
+              <option value="Long-Term Liability">Long-Term Liability</option>
+              <option value="Equity">Equity</option>
+              <option value="Operating Revenue">Operating Revenue</option>
+              <option value="Other Income">Other Income</option>
+              <option value="Cost of Goods Sold">Cost of Goods Sold</option>
+              <option value="Operating Expense">Operating Expense</option>
+              <option value="Other Expense">Other Expense</option>
+            </select>
+          </div>
+          <div class="form-group span-2">
+            <label for="acc-desc">Description</label>
+            <input type="text" id="acc-desc" placeholder="Optional description" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-account">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 6. New Invoice Modal -->
+  <dialog id="modal-invoice" class="modal">
+    <form id="form-invoice" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>New Invoice</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-invoice" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-invoice" class="form-error-banner hidden" role="alert"></div>
+        <p class="help-text">Automatically posts Debit Accounts Receivable and Credit Revenue in the General Ledger.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="inv-num">Invoice # *</label>
+            <input type="text" id="inv-num" required placeholder="INV-1001" />
+          </div>
+          <div class="form-group">
+            <label for="inv-customer">Customer Name *</label>
+            <input type="text" id="inv-customer" required placeholder="Client / Customer Name" />
+          </div>
+          <div class="form-group">
+            <label for="inv-date">Issue Date *</label>
+            <input type="date" id="inv-date" required />
+          </div>
+          <div class="form-group">
+            <label for="inv-due">Due Date *</label>
+            <input type="date" id="inv-due" required />
+          </div>
+          <div class="form-group span-2">
+            <label for="inv-desc">Service / Product Description *</label>
+            <input type="text" id="inv-desc" required placeholder="e.g., Monthly Bookkeeping &amp; Legal Retainer" />
+          </div>
+          <div class="form-group">
+            <label for="inv-acc">Revenue Account *</label>
+            <select id="inv-acc" required></select>
+          </div>
+          <div class="form-group">
+            <label for="inv-amt">Amount (Excl. VAT) *</label>
+            <input type="number" step="0.01" min="0.01" id="inv-amt" required placeholder="2500.00" />
+          </div>
+          <div class="form-group">
+            <label for="inv-currency">Currency (IAS 21)</label>
+            <select id="inv-currency">
+              <option value="ZMW" selected>ZMW (Home)</option>
+              <option value="USD">USD</option>
+              <option value="ZAR">ZAR</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inv-fx-rate">Spot FX Rate (to Home)</label>
+            <input type="number" step="0.0001" min="0.0001" id="inv-fx-rate" value="1" />
+          </div>
+          <div class="form-group span-2">
+            <label for="inv-tax-code">ZRA VAT Treatment</label>
+            <select id="inv-tax-code">
+              <option value="OUT_OF_SCOPE" selected>Out of Scope / No VAT (Non-VAT Registered)</option>
+              <option value="VAT_STANDARD">Standard Rated VAT (16% — Cr 2200 Output VAT)</option>
+              <option value="VAT_ZERO">Zero-Rated (0% VAT)</option>
+              <option value="VAT_EXEMPT">VAT Exempt (0%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-invoice">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 7. New Bill Modal -->
+  <dialog id="modal-bill" class="modal">
+    <form id="form-bill" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>New Bill</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-bill" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-bill" class="form-error-banner hidden" role="alert"></div>
+        <p class="help-text">Automatically posts Debit Expense and Credit Accounts Payable in the General Ledger.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bill-num">Bill # *</label>
+            <input type="text" id="bill-num" required placeholder="BILL-201" />
+          </div>
+          <div class="form-group">
+            <label for="bill-vendor">Vendor Name *</label>
+            <input type="text" id="bill-vendor" required placeholder="Vendor / Supplier Name" />
+          </div>
+          <div class="form-group">
+            <label for="bill-vendor-tpin">Vendor ZRA TPIN (for WHT Return)</label>
+            <input type="text" id="bill-vendor-tpin" placeholder="e.g., 1001234567" />
+          </div>
+          <div class="form-group">
+            <label for="bill-date">Bill Date *</label>
+            <input type="date" id="bill-date" required />
+          </div>
+          <div class="form-group">
+            <label for="bill-due">Due Date *</label>
+            <input type="date" id="bill-due" required />
+          </div>
+          <div class="form-group span-2">
+            <label for="bill-desc">Description *</label>
+            <input type="text" id="bill-desc" required placeholder="e.g., Office Rent or Subcontractor Services" />
+          </div>
+          <div class="form-group">
+            <label for="bill-acc">Expense Account *</label>
+            <select id="bill-acc" required></select>
+          </div>
+          <div class="form-group">
+            <label for="bill-amt">Amount (Excl. VAT) *</label>
+            <input type="number" step="0.01" min="0.01" id="bill-amt" required placeholder="850.00" />
+          </div>
+          <div class="form-group">
+            <label for="bill-currency">Currency (IAS 21)</label>
+            <select id="bill-currency">
+              <option value="ZMW" selected>ZMW (Home)</option>
+              <option value="USD">USD</option>
+              <option value="ZAR">ZAR</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bill-fx-rate">Spot FX Rate (to Home)</label>
+            <input type="number" step="0.0001" min="0.0001" id="bill-fx-rate" value="1" />
+          </div>
+          <div class="form-group">
+            <label for="bill-tax-code">Input VAT Treatment</label>
+            <select id="bill-tax-code">
+              <option value="OUT_OF_SCOPE" selected>Out of Scope / No Input VAT</option>
+              <option value="VAT_STANDARD">Standard Rated Input VAT (16% — Dr 2200)</option>
+              <option value="VAT_ZERO">Zero-Rated (0%)</option>
+              <option value="VAT_EXEMPT">VAT Exempt (0%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bill-wht-category">Withholding Tax (WHT — Cr 2250)</label>
+            <select id="bill-wht-category">
+              <option value="" selected>None (No WHT Deducted)</option>
+              <option value="resident_management_consultancy">Resident Mgmt / Consultancy (15%)</option>
+              <option value="rent">Rent / Lease (10% — WHT Agent)</option>
+              <option value="resident_contractors">Resident Contractors (0%)</option>
+              <option value="non_resident_contractors">Non-Resident Contractors (20%)</option>
+              <option value="non_resident_management_consultancy">Non-Resident Mgmt / Consultancy (20%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-bill">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 8. New Bank Rule Modal -->
+  <dialog id="modal-rule" class="modal">
+    <form id="form-rule" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>New Bank Rule</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-rule" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-rule" class="form-error-banner hidden" role="alert"></div>
+        <p class="help-text">Automatically suggest a category account and payee when imported bank statement lines match keywords.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="rule-name">Rule Name *</label>
+            <input type="text" id="rule-name" required placeholder="e.g., Cloud Hosting &amp; SaaS" />
+          </div>
+          <div class="form-group">
+            <label for="rule-match-type">Match Type</label>
+            <select id="rule-match-type">
+              <option value="contains">Contains Keyword(s) (comma-separated)</option>
+              <option value="starts_with">Starts With</option>
+              <option value="exact">Exact Match</option>
+              <option value="regex">Regular Expression</option>
+            </select>
+          </div>
+          <div class="form-group span-2">
+            <label for="rule-pattern">Keywords (comma-separated) *</label>
+            <input type="text" id="rule-pattern" required placeholder="e.g., DIGITALOCEAN, GOOGLE, MICROSOFT" />
+          </div>
+          <div class="form-group">
+            <label for="rule-direction">Direction</label>
+            <select id="rule-direction">
+              <option value="any">Any Direction</option>
+              <option value="outflow">Money Out (Withdrawals / Charges)</option>
+              <option value="inflow">Money In (Deposits)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rule-account">Target Account Category *</label>
+            <select id="rule-account" required></select>
+          </div>
+          <div class="form-group span-2">
+            <label for="rule-payee">Default Payee Name (Optional)</label>
+            <input type="text" id="rule-payee" placeholder="Optional default payee" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-rule">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 10. Reverse Journal Entry Modal -->
+  <dialog id="modal-reverse-je" class="modal">
+    <form id="form-reverse-je" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="modal-reverse-title">Reverse Ledger Entry</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-reverse-je" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-rev-je" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="rev-doc-type" value="journal" />
+        <input type="hidden" id="rev-je-id" />
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+          You are reversing <strong id="rev-je-target-ref">JE</strong>. An immutable append-only reversing entry with inverted debits and credits will be posted to the ledger, and an audit trail event will be recorded.
+        </p>
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label for="rev-je-date">Reversal Date *</label>
+            <input type="date" id="rev-je-date" required />
+          </div>
+          <div class="form-group span-2">
+            <label for="rev-je-reason">Reason for Reversal *</label>
+            <input type="text" id="rev-je-reason" required placeholder="e.g., Duplicate posting, incorrect categorization, period reclassification" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-reverse-je">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="background:#B91C1C; border-color:#B91C1C;">Confirm Reversal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 11. Statutory Rate Modal -->
+  <dialog id="modal-statutory-rate" class="modal">
+    <form id="form-statutory-rate" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="modal-statutory-rate-title">Add / Edit Statutory Tax Rate</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-statutory-rate" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-statutory-rate" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="rate-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="rate-tax-code">Tax Code *</label>
+            <select id="rate-tax-code" required>
+              <option value="VAT_STANDARD">VAT_STANDARD (16% / 16.5%)</option>
+              <option value="TURNOVER_TAX">TURNOVER_TAX (5%)</option>
+              <option value="NAPSA_EE">NAPSA_EE (5% Employee)</option>
+              <option value="NAPSA_ER">NAPSA_ER (5% Employer)</option>
+              <option value="NHIMA_EE">NHIMA_EE (1% Employee)</option>
+              <option value="NHIMA_ER">NHIMA_ER (1% Employer)</option>
+              <option value="SDL_ER">SDL_ER (0.5% Employer)</option>
+              <option value="WHT_MANAGEMENT_RES">WHT_MANAGEMENT_RES (15%)</option>
+              <option value="WHT_RENT_NON_RES">WHT_RENT_NON_RES (20%)</option>
+              <option value="WHT_CONTRACTOR_NON_RES">WHT_CONTRACTOR_NON_RES (20%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rate-val">Rate (Decimal, e.g. 0.16) *</label>
+            <input type="number" step="0.0001" min="0" max="1" id="rate-val" required placeholder="0.16" />
+          </div>
+          <div class="form-group">
+            <label for="rate-due-day">Filing Due Day *</label>
+            <input type="number" min="1" max="31" id="rate-due-day" required value="10" placeholder="10, 14, or 18" />
+          </div>
+          <div class="form-group">
+            <label for="rate-effective-from">Effective From (Date) *</label>
+            <input type="date" id="rate-effective-from" required />
+          </div>
+          <div class="form-group">
+            <label for="rate-effective-to">Effective To (Optional)</label>
+            <input type="date" id="rate-effective-to" />
+          </div>
+          <div class="form-group">
+            <label for="rate-monthly-cap">Monthly Cap (ZMW, optional)</label>
+            <input type="number" step="0.01" min="0" id="rate-monthly-cap" placeholder="e.g. 1861.80 for NAPSA" />
+          </div>
+          <div class="form-group">
+            <label for="rate-thresh-min">Annual Min Threshold (ZMW)</label>
+            <input type="number" step="0.01" min="0" id="rate-thresh-min" placeholder="e.g. 800000.00 for SDL" />
+          </div>
+          <div class="form-group">
+            <label for="rate-thresh-max">Annual Max Threshold (ZMW)</label>
+            <input type="number" step="0.01" min="0" id="rate-thresh-max" placeholder="e.g. 5000000.00 for TOT" />
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+            <input type="checkbox" id="rate-is-enacted" checked style="width:auto;" />
+            <label for="rate-is-enacted" style="margin:0; font-weight:500;">Enacted into law (Active for live tax calculations)</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-statutory-rate">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Rate</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 12. PAYE Progressive Bracket Modal -->
+  <dialog id="modal-paye-bracket" class="modal">
+    <form id="form-paye-bracket" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="modal-paye-bracket-title">Add / Edit PAYE Progressive Band</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-paye-bracket" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-paye-bracket" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="bracket-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bracket-order">Band Order *</label>
+            <input type="number" min="1" max="10" id="bracket-order" required value="1" />
+          </div>
+          <div class="form-group">
+            <label for="bracket-rate">Tax Rate (Decimal, e.g. 0.20) *</label>
+            <input type="number" step="0.0001" min="0" max="1" id="bracket-rate" required placeholder="0.20" />
+          </div>
+          <div class="form-group">
+            <label for="bracket-lower">Lower Bound (ZMW) *</label>
+            <input type="number" step="0.01" min="0" id="bracket-lower" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label for="bracket-upper">Upper Bound (ZMW, blank for top band)</label>
+            <input type="number" step="0.01" min="0" id="bracket-upper" placeholder="Leave empty if unbounded" />
+          </div>
+          <div class="form-group">
+            <label for="bracket-effective-from">Effective From *</label>
+            <input type="date" id="bracket-effective-from" required />
+          </div>
+          <div class="form-group">
+            <label for="bracket-effective-to">Effective To (Optional)</label>
+            <input type="date" id="bracket-effective-to" />
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+            <input type="checkbox" id="bracket-is-enacted" checked style="width:auto;" />
+            <label for="bracket-is-enacted" style="margin:0; font-weight:500;">Enacted into law (Active for live PAYE payroll deductions)</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-paye-bracket">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Band</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 13. Client Tax Classification & ZRA Settings Modal -->
+  <dialog id="modal-client-tax-profile" class="modal">
+    <form id="form-client-tax-profile" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>Client Tax Classification &amp; ZRA Settings</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-client-tax-profile" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-client-tax-profile" class="form-error-banner hidden" role="alert"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="profile-industry">Industry / Sector *</label>
+            <select id="profile-industry" required>
+              <option value="Legal / Professional Services">Legal / Professional Services (TOT Excluded)</option>
+              <option value="Consulting & Advisory">Consulting &amp; Advisory</option>
+              <option value="Retail & Commerce">Retail &amp; Commerce</option>
+              <option value="Manufacturing & Processing">Manufacturing &amp; Processing</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Construction & Real Estate">Construction &amp; Real Estate</option>
+              <option value="Agriculture & Farming">Agriculture &amp; Farming</option>
+              <option value="Hospitality & Tourism">Hospitality &amp; Tourism</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="profile-entity-type">Entity Legal Structure *</label>
+            <select id="profile-entity-type" required>
+              <option value="Limited Company">Limited Company (Private Ltd)</option>
+              <option value="Partnership">Partnership (TOT Excluded)</option>
+              <option value="Sole Proprietorship">Sole Proprietorship</option>
+              <option value="Non-Governmental Organisation (NGO)">Non-Governmental Organisation (NGO)</option>
+            </select>
+          </div>
+          <div class="form-group span-2">
+            <label for="profile-turnover">Estimated Annual Turnover (ZMW)</label>
+            <input type="number" step="0.01" min="0" id="profile-turnover" placeholder="e.g. 1,200,000.00 (Used for SDL exemption check under K800k)" />
+            <small style="color:var(--text-muted); font-size:12px;">Employers with annual turnover under K800,000 are statutorily exempt from Skills Development Levy (SDL 0.5%).</small>
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:flex-start; gap:8px; margin-top:8px;">
+            <input type="checkbox" id="profile-vat-registered" style="width:auto; margin-top:3px;" />
+            <label for="profile-vat-registered" style="margin:0; font-weight:500;">
+              VAT Registered (ZRA Standard 16% — Due 18th)
+            </label>
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:flex-start; gap:8px; margin-top:6px;">
+            <input type="checkbox" id="profile-has-employees" checked style="width:auto; margin-top:3px;" />
+            <label for="profile-has-employees" style="margin:0; font-weight:500;">
+              Has Employees (Generates PAYE, SDL, NAPSA &amp; NHIMA calendar obligations)
+            </label>
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:flex-start; gap:8px; margin-top:6px;">
+            <input type="checkbox" id="profile-wht-agent" checked style="width:auto; margin-top:3px;" />
+            <label for="profile-wht-agent" style="margin:0; font-weight:500;">
+              Withholding Tax (WHT) Agent (Generates monthly ZRA WHT obligations — Due 14th)
+            </label>
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:flex-start; gap:8px; margin-top:6px;">
+            <input type="checkbox" id="profile-eligible-tot" style="width:auto; margin-top:3px;" />
+            <label for="profile-eligible-tot" style="margin:0; font-weight:500;">
+              Eligible for Turnover Tax (TOT)
+              <div style="font-size:12px; font-weight:normal; color:var(--text-muted);">
+                Default off for legal/professional services and partnerships. Enable only if this client is registered for ZRA Turnover Tax.
+              </div>
+            </label>
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:flex-start; gap:8px; margin-top:8px;">
+            <input type="checkbox" id="profile-rent-wht-agent" style="width:auto; margin-top:3px;" />
+            <label for="profile-rent-wht-agent" style="margin:0; font-weight:500;">
+              Appointed Rent Withholding Tax Agent (ZRA Commissioner General)
+              <div style="font-size:12px; font-weight:normal; color:var(--text-muted);">
+                If checked, Withholding Tax (WHT) will be automatically calculated on resident rent and lease payments.
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-client-tax-profile">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Classification</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 14. Firm Statutory Rate — Add New Version Modal (Never overwrites historical rows) -->
+  <dialog id="modal-firm-rate-version" class="modal">
+    <form id="form-firm-rate-version" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>Add New Statutory Rate Version</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-firm-rate-version" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-firm-rate-version" class="form-error-banner hidden" role="alert"></div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+          Adding a new version preserves all historical rows so prior periods always recompute with the rates that applied then.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="frv-tax-code">Tax Code *</label>
+            <select id="frv-tax-code" required>
+              <option value="PAYE">PAYE</option>
+              <option value="NAPSA">NAPSA</option>
+              <option value="NHIMA">NHIMA</option>
+              <option value="SDL">SDL</option>
+              <option value="VAT">VAT</option>
+              <option value="TOT">TOT</option>
+              <option value="WHT">WHT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="frv-parameter">Parameter *</label>
+            <input type="text" id="frv-parameter" required placeholder="e.g. standard_rate, monthly_insurable_ceiling" />
+          </div>
+          <div class="form-group">
+            <label for="frv-value">Value *</label>
+            <input type="number" step="0.0001" id="frv-value" required placeholder="e.g. 0.16 or 37236" />
+          </div>
+          <div class="form-group">
+            <label for="frv-unit">Unit *</label>
+            <select id="frv-unit" required>
+              <option value="decimal">decimal (e.g. 0.16 = 16%)</option>
+              <option value="ZMW">ZMW (Kwacha amount)</option>
+              <option value="day_of_month">day_of_month (Due day)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="frv-effective-from">Effective From *</label>
+            <input type="date" id="frv-effective-from" required />
+          </div>
+          <div class="form-group">
+            <label for="frv-effective-to">Effective To (Optional)</label>
+            <input type="date" id="frv-effective-to" />
+          </div>
+          <div class="form-group">
+            <label for="frv-status">Status *</label>
+            <select id="frv-status" required>
+              <option value="active">Active</option>
+              <option value="needs_verification">Needs Verification</option>
+              <option value="draft">Draft (Inactive)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="frv-updated-by">Updated By</label>
+            <input type="text" id="frv-updated-by" value="Accountant" />
+          </div>
+          <div class="form-group span-2">
+            <label for="frv-source-note">Source Note / Legal Reference *</label>
+            <input type="text" id="frv-source-note" required placeholder="e.g. 2027 Zambian National Budget Act, ZRA Practice Note" />
+          </div>
+          <div class="form-group span-2" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="frv-close-prev" checked style="width:auto;" />
+            <label for="frv-close-prev" style="margin:0; font-weight:500;">Automatically set effective_to on the previous active version (day before Effective From)</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-firm-rate-version">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save New Version</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 15. Firm Statutory Rate — Edit Status & Source Note Modal -->
+  <dialog id="modal-firm-rate-meta" class="modal">
+    <form id="form-firm-rate-meta" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2>Edit Statutory Parameter Status &amp; Note</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-firm-rate-meta" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-firm-rate-meta" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="frm-rate-id" />
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+          Parameter: <strong id="frm-param-label">—</strong>. To change a numeric rate or ceiling, add a new effective-dated version instead of overwriting history.
+        </p>
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label for="frm-status">Status *</label>
+            <select id="frm-status" required>
+              <option value="active">Active (Verified &amp; In Use)</option>
+              <option value="needs_verification">Needs Verification (In Use with Warning)</option>
+              <option value="draft">Draft (Inactive / Never Selected)</option>
+            </select>
+          </div>
+          <div class="form-group span-2">
+            <label for="frm-source-note">Source Note</label>
+            <input type="text" id="frm-source-note" placeholder="Official ZRA/NAPSA/NHIMA circular or verification note" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-firm-rate-meta">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Status &amp; Note</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 16. Entity Audit History Drawer Modal -->
+  <dialog id="modal-history-drawer" class="modal modal-lg">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="history-drawer-title">Audit History</h2>
+          <div id="history-drawer-subtitle" style="font-size:12px; color:var(--text-muted); margin-top:2px;">Append-only SHA-256 hash-chained audit trail</div>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="modal-history-drawer" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="history-drawer-body" style="max-height:70vh; overflow-y:auto;">
+        <div style="text-align:center; padding:24px; color:var(--text-muted);">Loading audit history...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-history-drawer">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 17. Mark Compliance Obligation Filed Modal -->
+  <dialog id="modal-mark-filed" class="modal">
+    <form id="form-mark-filed" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="mf-modal-title">Mark Obligation as Filed</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-mark-filed" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-mark-filed" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="mf-period-month" />
+        <input type="hidden" id="mf-tax-code" />
+        <input type="hidden" id="mf-due-date" />
+        <p id="mf-summary-text" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="mf-filed-date">Filing Date *</label>
+            <input type="date" id="mf-filed-date" required />
+          </div>
+          <div class="form-group">
+            <label for="mf-amount-filed">Amount Filed / Paid</label>
+            <input type="number" step="0.01" min="0" id="mf-amount-filed" placeholder="0.00" />
+          </div>
+          <div class="form-group span-2">
+            <label for="mf-payment-ref">ZRA / NAPSA Receipt or PRN Reference</label>
+            <input type="text" id="mf-payment-ref" placeholder="e.g., ZRA-PRN-202611-88412" />
+          </div>
+          <div class="form-group span-2">
+            <label for="mf-notes">Notes (Optional)</label>
+            <input type="text" id="mf-notes" placeholder="e.g., Filed on TaxOnline2 and paid via Zanaco" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-mark-filed">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm Filed</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 18. Receive Invoice Payment (with WHT Receivable 1360, Overpayment 2500 & FX Rate) -->
+  <dialog id="modal-receive-payment" class="modal">
+    <form id="form-receive-payment" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="rp-modal-title">Receive Invoice Payment</h2>
+        <button type="button" class="btn-close" data-close-modal="modal-receive-payment" aria-label="Close modal">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="err-receive-payment" class="form-error-banner hidden" role="alert"></div>
+        <input type="hidden" id="rp-invoice-id" />
+        <p id="rp-summary" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="rp-date">Payment Date *</label>
+            <input type="date" id="rp-date" required />
+          </div>
+          <div class="form-group">
+            <label for="rp-bank-acc">Deposit Bank Account *</label>
+            <select id="rp-bank-acc" required></select>
+          </div>
+          <div class="form-group">
+            <label for="rp-cash">Cash Received (Home Currency)</label>
+            <input type="number" step="0.01" min="0" id="rp-cash" placeholder="Leave blank for exact balance" />
+            <small style="font-size:11px; color:var(--text-muted);">Excess over open AR is automatically posted to 2500 Customer Overpayments.</small>
+          </div>
+          <div class="form-group">
+            <label for="rp-fx-rate">Settlement FX Rate (Foreign Inv)</label>
+            <input type="number" step="0.0001" min="0" id="rp-fx-rate" placeholder="Optional (IAS 21)" />
+          </div>
+          <div class="form-group">
+            <label for="rp-wht">WHT Withheld by Customer (Dr 1360)</label>
+            <input type="number" step="0.01" min="0" id="rp-wht" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="rp-wht-cert">ZRA WHT Certificate #</label>
+            <input type="text" id="rp-wht-cert" placeholder="e.g., ZRA-WHT-2026-00412" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-receive-payment">Cancel</button>
+        <button type="submit" class="btn btn-primary">Record Payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Command Palette (Cmd+K / Ctrl+K) -->
+  <dialog id="modal-command-palette" class="cmd-palette-modal" aria-label="Command palette">
+    <div class="cmd-palette-search-wrap">
+      <svg class="icon-svg-sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="cmd-palette-input" class="cmd-palette-input" placeholder="Jump to page, switch client, or create new..." autocomplete="off" />
+      <kbd style="font-size:11px; color:var(--text-muted); padding:2px 6px; border:1px solid var(--border); border-radius:4px;">Esc</kbd>
+    </div>
+    <div id="cmd-palette-list" class="cmd-palette-list" role="listbox"></div>
+    <div class="cmd-palette-hint">
+      <span>↑↓ Navigate · Enter Open · Esc Close</span>
+      <span>⌘K / Ctrl+K</span>
+    </div>
+  </dialog>
+
+  <div id="auth-screen-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-label="Authentication"></div>
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <script src="/utils.js?v=20261221a"></script>
+  <script src="/js/combobox.js?v=20261221a"></script>
+  <script src="/js/auth.js?v=20261228a"></script>
+  <script src="/js/firm-views.js?v=20261228a"></script>
+  <script src="/js/reports-views.js?v=20261221a"></script>
+  <script src="/js/tax-compliance.js?v=20261221a"></script>
+  <script src="/js/polish-ux.js?v=20261221a"></script>
+  <script src="/app.js?v=20261221a"></script>
+</body>
+</html>

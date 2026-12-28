@@ -1,0 +1,29 @@
+# Environment & secret files (never commit)
+.env
+.env.*
+*.env
+.auth_secret
+online_settings.json
+
+# Live databases, backups & client financial data (never commit)
+data/
+Backups/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.zip
+registry.json
+firm_registry.json
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.log
+.DS_Store
+Thumbs.db
